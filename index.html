@@ -58,6 +58,7 @@ async function loadAll(){
  renderAll();
 }
 function renderAll(){
+ document.body.classList.toggle('public-viewer',cache.profile?.role==='viewer');
  fill('dStation',cache.stations,'name');fill('vStation',cache.stations,'name');fill('rStation',[{id:'',name:'Бүх өртөө'},...cache.stations],'name','Бүх өртөө');
  fill('dTeam',cache.teams,'name');fill('vTeam',cache.teams,'name');fill('dOperator',cache.operators.filter(x=>x.active!==false),'full_name');fill('vOperator',cache.operators.filter(x=>x.active!==false),'full_name');fill('dEquipment',cache.equipment.filter(x=>x.active!==false),'name');fill('vEquipment',cache.equipment.filter(x=>x.active!==false),'name');fill('vType',cache.types.filter(x=>x.active!==false),'name');fill('equipmentStation',cache.stations,'name');
  const names=id=>Object.fromEntries(cache[id].map(x=>[x.id,x.name||x.full_name]));const st=names('stations'),tm=names('teams'),op=names('operators'),eq=names('equipment'),ty=names('types');
@@ -145,5 +146,5 @@ $('loginLinkBtn').onclick=()=>{$('appView').classList.add('hidden');$('loginView
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
 function showResetView(){$('loginLinkBtn').classList.add('hidden');$('loginView').classList.add('hidden');$('resetView').classList.remove('hidden');$('appView').classList.add('hidden');$('logoutBtn').classList.add('hidden')}
 async function startApp(){const {data:{session}}=await sb.auth.getSession();$('loginView').classList.add('hidden');$('resetView').classList.add('hidden');$('appView').classList.remove('hidden');$('logoutBtn').classList.toggle('hidden',!session);$('loginLinkBtn').classList.toggle('hidden',!!session);$('userInfo').textContent=session?session.user.email:'Зөвхөн харах горим';$('dDate').value=$('vDate').value=today();try{await loadAll()}catch(err){$('notice').classList.remove('hidden');$('notice').textContent='Өгөгдөл татахад алдаа гарлаа: '+err.message}}
-sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setTimeout(showResetView,0);return}if(session){setTimeout(()=>startApp(),0)}else{$('loginView').classList.remove('hidden');$('resetView').classList.add('hidden');$('appView').classList.add('hidden')}});startApp();
+sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setTimeout(showResetView,0);return}setTimeout(()=>startApp(),0)});startApp();
 </script></body></html>
