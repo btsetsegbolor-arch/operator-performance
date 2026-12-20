@@ -9,7 +9,13 @@
 
 body.public-viewer #dailyForm,body.public-viewer #operatorForm,body.public-viewer #equipmentForm,
 body.public-viewer #violationForm,body.public-viewer #typeForm,
-body.public-viewer #dashboard .title button {display:none!important}
+body.public-viewer #dashboard .title button,
+body.public-viewer .side button[data-page="daily"],
+body.public-viewer .side button[data-page="operators"],
+body.public-viewer .side button[data-page="equipment"],
+body.public-viewer .side button[data-page="violations"],
+body.public-viewer .side button[data-page="admin"],
+body.public-viewer #dashboard .panel:nth-of-type(2) {display:none!important}
 </style></head>
 <body>
 <header><div><h1>ЧИНГЭЛЭГ АЧИГЧ ОПЕРАТОРУУДЫН АЖЛЫН ҮЗҮҮЛЭЛТ</h1><p>Тавантолгой өртөө · Бүтээмжийн бүртгэл, хяналтын систем</p></div><div class="right"><span id="userInfo" class="status"></span><button id="loginLinkBtn" class="btn secondary">Админ / ахлах нэвтрэх</button><button id="logoutBtn" class="btn secondary hidden">Гарах</button></div></header>
@@ -20,7 +26,7 @@ body.public-viewer #dashboard .title button {display:none!important}
 <section id="operators" class="page"><div class="title"><h2>Операторын бүртгэл</h2></div><div class="panel"><form id="operatorForm" class="row"><div class="field"><label>Операторын нэр</label><input id="operatorName" required></div><div class="field" style="align-self:end"><button class="btn">Нэмэх</button></div></form><div class="tablewrap"><table><thead><tr><th>Нэр</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead><tbody id="operatorRows"></tbody></table></div></div></section>
 <section id="equipment" class="page"><div class="title"><h2>Техникийн бүртгэл</h2></div><div class="panel"><form id="equipmentForm" class="row"><div class="field"><label>Техникийн нэр *</label><input id="equipmentName" required placeholder="Жишээ: Kalmar"></div><div class="field"><label>Өртөө</label><select id="equipmentStation"></select></div><div class="field" style="align-self:end"><button class="btn" type="submit">Техник нэмэх</button></div></form><p class="foot">Техникийг өдөр тутмын ажлын бүртгэл болон зөрчлийн бүртгэлд сонгоно.</p><div class="tablewrap"><table><thead><tr><th>Техникийн нэр</th><th>Өртөө</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead><tbody id="equipmentRows"></tbody></table></div></div></section>
 <section id="violations" class="page"><div class="title"><h2>Зөрчлийн бүртгэл</h2></div><div class="panel"><form id="violationForm"><div class="row"><div class="field"><label>Огноо *</label><input type="date" id="vDate" required></div><div class="field"><label>Өртөө *</label><select id="vStation" required></select></div><div class="field"><label>Ээлж</label><select id="vShift"><option>Өдрийн ээлж</option><option>Шөнийн ээлж</option></select></div><div class="field"><label>Баг</label><select id="vTeam"></select></div><div class="field"><label>Ажилтан</label><select id="vOperator"></select></div><div class="field"><label>Техник</label><select id="vEquipment"></select></div><div class="field"><label>Зөрчлийн төрөл *</label><select id="vType" required></select></div><div class="field"><label>Арга хэмжээ</label><input id="vAction"></div></div><div class="field"><label>Дэлгэрэнгүй тайлбар *</label><textarea id="vDescription" required></textarea></div><button class="btn" type="submit">Зөрчил хадгалах</button></form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Огноо</th><th>Өртөө</th><th>Ээлж</th><th>Ажилтан</th><th>Зөрчлийн төрөл</th><th>Тайлбар</th><th>Арга хэмжээ</th><th id="violationActionHead" class="hidden">Үйлдэл</th></tr></thead><tbody id="violationRows"></tbody></table></div></div></section>
-<section id="reports" class="page"><div class="title"><h2>Бүтээмжийн тайлан</h2><button class="btn green" onclick="exportCSV()">Excel / CSV файлаар татах</button></div><div class="panel"><div class="row"><div class="field"><label>Тайлангийн хугацаа</label><select id="rPeriod"><option value="day">Өдөрөөр</option><option value="month" selected>Сараар</option><option value="year">Жилээр</option></select></div><div class="field"><label>Харах хэлбэр</label><select id="rGroup"><option value="operator">Хүн тус бүрээр</option><option value="team">Багаар</option><option value="both" selected>Баг + хүнээр</option></select></div><div class="field"><label>Өртөө</label><select id="rStation"></select></div><div class="field"><label>Эхлэх огноо</label><input type="date" id="rFrom"></div><div class="field"><label>Дуусах огноо</label><input type="date" id="rTo"></div></div><button class="btn" onclick="renderReport()">Тайлан харах</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Хугацаа</th><th>Баг</th><th>Оператор</th><th>Ажилласан цаг</th><th>Ачаатай</th><th>Хоосон</th><th>Нийт</th><th>Өргөлт/цаг</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+<section id="reports" class="page"><div class="title"><h2>Бүтээмжийн тайлан</h2><button class="btn green" onclick="exportCSV()">Excel / CSV файлаар татах</button></div><div class="panel"><div class="row"><div class="field"><label>Тайлангийн хугацаа</label><select id="rPeriod"><option value="day">Өдөрөөр</option><option value="month" selected>Сараар</option><option value="quarter">Улирлаар</option><option value="year">Жилээр</option></select></div><div class="field"><label>Харах хэлбэр</label><select id="rGroup"><option value="operator">Хүн тус бүрээр</option><option value="team">Багаар</option><option value="both" selected>Баг + хүнээр</option></select></div><div class="field"><label>Өртөө</label><select id="rStation"></select></div><div class="field"><label>Эхлэх огноо</label><input type="date" id="rFrom"></div><div class="field"><label>Дуусах огноо</label><input type="date" id="rTo"></div></div><button class="btn" onclick="renderReport()">Тайлан харах</button></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Хугацаа</th><th>Баг</th><th>Оператор</th><th>Ажилласан цаг</th><th>Ачаатай</th><th>Хоосон</th><th>Нийт</th><th>Өргөлт/цаг</th></tr></thead><tbody id="reportRows"></tbody></table></div></div><div class="panel"><h3>Зөрчлийн үзүүлэлт</h3><div class="tablewrap"><table><thead><tr><th>Хугацаа</th><th>Ажилтан</th><th>Зөрчлийн тоо</th><th>Зөрчлийн төрөл</th></tr></thead><tbody id="violationReportRows"></tbody></table></div></div></section>
 <section id="admin" class="page"><div class="title"><h2>Лавлах мэдээлэл</h2></div><div class="notice">Лавлах мэдээллийг Supabase-д хадгална. Одоогийн хэрэглэгчийн эрх: <b id="roleLabel"></b></div><div class="panel"><h3>Өртөө</h3><div id="stationList"></div></div><div class="panel"><h3>Баг</h3><div id="teamList"></div></div><div class="panel"><h3>Зөрчлийн нэр нэмэх</h3><form id="typeForm" class="row"><div class="field"><label>Зөрчлийн нэр *</label><input id="typeName" required placeholder="Жишээ: Хамгаалах хэрэгсэл хэрэглээгүй"></div><div class="field" style="align-self:end"><button class="btn" type="submit">Зөрчил нэмэх</button></div></form><div class="tablewrap"><table><thead><tr><th>Зөрчлийн нэр</th><th>Төлөв</th><th>Үйлдэл</th></tr></thead><tbody id="typeRows"></tbody></table></div></div></section>
 </main></div><p class="foot">Төвлөрсөн мэдээллийн сан: Supabase · Нэвтрэлт ба өгөгдлийн хандалтыг RLS бодлогоор шалгана.</p></div>
 <script>
@@ -39,8 +45,10 @@ async function loadAll(){
  const names=['stations','teams','operators','equipment','violation_types','work_records','violations'];
  const results=await Promise.all(names.map(n=>sb.from(n).select('*').order('id',{ascending:false}).limit(1000)));
  for(let i=0;i<names.length;i++){if(results[i].error)throw new Error(names[i]+': '+results[i].error.message);cache[{stations:'stations',teams:'teams',operators:'operators',equipment:'equipment',violation_types:'types',work_records:'work',violations:'violations'}[names[i]]]=results[i].data||[]}
- const {data:{user},error:userError}=await sb.auth.getUser();
- if(userError)throw new Error('Хэрэглэгчийг шалгахад алдаа гарлаа: '+userError.message);
+ // Anonymous public viewers have no auth session; getSession() safely returns null.
+ const {data:{session},error:userError}=await sb.auth.getSession();
+ if(userError)throw new Error('Нэвтрэлтийн төлөв шалгахад алдаа гарлаа: '+userError.message);
+ const user=session?.user||null;
  if(user){
   const {data:prof,error}=await sb.from('profiles').select('id,full_name,email,role').eq('id',user.id).maybeSingle();
   if(error)throw new Error('Хэрэглэгчийн профайл: '+error.message);
@@ -97,7 +105,8 @@ function reportData(){
  const buckets={};
  filtered().forEach(x=>{
   const date=String(x.work_date||'').slice(0,10);
-  const period=periodMode==='year'?date.slice(0,4):periodMode==='month'?date.slice(0,7):date;
+  const month=Number(date.slice(5,7));const quarter='Q'+Math.ceil(month/3);
+  const period=periodMode==='year'?date.slice(0,4):periodMode==='quarter'?date.slice(0,4)+'-'+quarter:periodMode==='month'?date.slice(0,7):date;
   const team=tm[x.team_id]||'Тодорхойгүй';
   const operator=op[x.operator_id]||'Тодорхойгүй';
   const teamKey=groupMode==='operator'?'':team;
@@ -108,7 +117,22 @@ function reportData(){
  });
  return Object.values(buckets).sort((a,b)=>a.period.localeCompare(b.period)||a.team.localeCompare(b.team)||a.operator.localeCompare(b.operator));
 }
-function renderReport(){if(!$('reportRows'))return;const rows=reportData();$('reportRows').innerHTML=rows.map(a=>`<tr><td>${esc(a.period)}</td><td>${esc(a.team)}</td><td>${esc(a.operator)}</td><td>${a.hours.toFixed(1)}</td><td>${a.loaded}</td><td>${a.empty}</td><td>${a.total}</td><td>${a.hours?(a.total/a.hours).toFixed(2):'0.00'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Сонгосон хугацаанд мэдээлэл алга.</td></tr>'}
+function renderViolationReport(){
+ const from=$('rFrom').value,to=$('rTo').value,st=$('rStation').value,mode=$('rPeriod').value;
+ const op=Object.fromEntries(cache.operators.map(x=>[x.id,x.full_name]));
+ const ty=Object.fromEntries(cache.types.map(x=>[x.id,x.name]));
+ const buckets={};
+ cache.violations.filter(x=>{const d=String(x.violation_date||'').slice(0,10);return (!from||d>=from)&&(!to||d<=to)&&(!st||String(x.station_id)===st)}).forEach(x=>{
+  const d=String(x.violation_date||'').slice(0,10),m=Number(d.slice(5,7));
+  const period=mode==='year'?d.slice(0,4):mode==='quarter'?d.slice(0,4)+'-Q'+Math.ceil(m/3):mode==='month'?d.slice(0,7):d;
+  const person=op[x.operator_id]||'Тодорхойгүй',type=ty[x.violation_type_id]||'Тодорхойгүй';
+  const key=period+'|'+person;const b=buckets[key]||(buckets[key]={period,person,count:0,types:{}});
+  b.count++;b.types[type]=(b.types[type]||0)+1;
+ });
+ const rows=Object.values(buckets).sort((a,b)=>a.period.localeCompare(b.period)||a.person.localeCompare(b.person));
+ $('violationReportRows').innerHTML=rows.map(x=>`<tr><td>${esc(x.period)}</td><td>${esc(x.person)}</td><td>${x.count}</td><td>${esc(Object.entries(x.types).map(([k,v])=>k+' ('+v+')').join(', '))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Сонгосон хугацаанд зөрчил бүртгэгдээгүй.</td></tr>';
+}
+function renderReport(){if(!$('reportRows'))return;const rows=reportData();$('reportRows').innerHTML=rows.map(a=>`<tr><td>${esc(a.period)}</td><td>${esc(a.team)}</td><td>${esc(a.operator)}</td><td>${a.hours.toFixed(1)}</td><td>${a.loaded}</td><td>${a.empty}</td><td>${a.total}</td><td>${a.hours?(a.total/a.hours).toFixed(2):'0.00'}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Сонгосон хугацаанд мэдээлэл алга.</td></tr>';renderViolationReport()}
 function exportCSV(){
  const rows=[['Хугацаа','Баг','Оператор','Ажилласан цаг','Ачаатай өргөлт','Хоосон өргөлт','Нийт өргөлт','Өргөлт/цаг'],...reportData().map(a=>[a.period,a.team,a.operator,a.hours.toFixed(1),a.loaded,a.empty,a.total,a.hours?(a.total/a.hours).toFixed(2):'0.00'])];
  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
